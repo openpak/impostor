@@ -1,5 +1,9 @@
 # Changelog — impostor (OpenPak fork)
 
+## openpak-v1.10.13 — 2026-12-01
+
+- Rewards (`openpak/prds#70`): `REWARDS_SESSION_MIN` now parses Go-style durations (`"90s"`, `"3m"`, `"1h"`, keeping `TimeSpan` fallback), matching `rewards-emit` and `photon`, and `REWARDS_EVENTS_KEY_FILE` is supported alongside `REWARDS_EVENTS_KEY`.
+
 ## openpak-v1.10.12 — 2026-11-04
 
 - Account erasure (openpak/prds#120): `DELETE /internal/accounts/{account_id}/data` with
