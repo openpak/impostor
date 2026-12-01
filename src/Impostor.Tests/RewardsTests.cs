@@ -17,6 +17,17 @@ namespace Impostor.Tests
         private static readonly Identity B = new("switch", "bbbb");
 
         [Fact]
+        public void ParseSessionMinAcceptsGoAndTimeSpanDurations()
+        {
+            Assert.Equal(TimeSpan.FromMinutes(3), RewardsService.ParseSessionMin(null));
+            Assert.Equal(TimeSpan.FromSeconds(90), RewardsService.ParseSessionMin("90s"));
+            Assert.Equal(TimeSpan.FromMinutes(5), RewardsService.ParseSessionMin("5m"));
+            Assert.Equal(TimeSpan.FromHours(1), RewardsService.ParseSessionMin("1h"));
+            Assert.Equal(TimeSpan.FromMinutes(2), RewardsService.ParseSessionMin("00:02:00"));
+            Assert.Equal(TimeSpan.FromMinutes(3), RewardsService.ParseSessionMin("nonsense"));
+        }
+
+        [Fact]
         public void CountsAfterMinimumWithAnotherPlayer()
         {
             var t = new SessionTracker("game_sessions.among-us", TimeSpan.FromMinutes(3));

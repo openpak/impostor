@@ -32,17 +32,55 @@ namespace Impostor.Server.Rewards
             _logger = logger;
         }
 
-        public static TimeSpan SessionMin()
+        public static TimeSpan SessionMin() => ParseSessionMin(Environment.GetEnvironmentVariable("REWARDS_SESSION_MIN"));
+
+        internal static TimeSpan ParseSessionMin(string? raw)
         {
-            return TimeSpan.TryParse(Environment.GetEnvironmentVariable("REWARDS_SESSION_MIN"), out var d) && d > TimeSpan.Zero
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return TimeSpan.FromMinutes(3);
+            }
+
+            var s = raw.Trim();
+
+            // Go-style durations (e.g. "90s", "3m", "1h") used by REWARDS_SESSION_MIN across OpenPak.
+            if (s.Length > 1 && double.TryParse(s[..^1], System.Globalization.CultureInfo.InvariantCulture, out var n) && n > 0)
+            {
+                switch (s[^1])
+                {
+                    case 's': return TimeSpan.FromSeconds(n);
+                    case 'm': return TimeSpan.FromMinutes(n);
+                    case 'h': return TimeSpan.FromHours(n);
+                }
+            }
+
+            return TimeSpan.TryParse(s, System.Globalization.CultureInfo.InvariantCulture, out var d) && d > TimeSpan.Zero
                 ? d
                 : TimeSpan.FromMinutes(3);
+        }
+
+        internal static string ReadKey(string? value, string? filePath)
+        {
+            if (!string.IsNullOrEmpty(filePath))
+            {
+                try
+                {
+                    return System.IO.File.ReadAllText(filePath).Trim();
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            return value ?? string.Empty;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             var url = Environment.GetEnvironmentVariable("REWARDS_EVENTS_URL") ?? string.Empty;
-            var key = Environment.GetEnvironmentVariable("REWARDS_EVENTS_KEY") ?? string.Empty;
+            var key = ReadKey(
+                Environment.GetEnvironmentVariable("REWARDS_EVENTS_KEY"),
+                Environment.GetEnvironmentVariable("REWARDS_EVENTS_KEY_FILE"));
             var eosUrl = Environment.GetEnvironmentVariable("EOS_INTERNAL_URL") ?? string.Empty;
             var eosKey = Environment.GetEnvironmentVariable("EOS_INTERNAL_KEY") ?? string.Empty;
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
