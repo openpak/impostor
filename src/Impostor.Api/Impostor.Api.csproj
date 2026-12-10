@@ -12,7 +12,6 @@
     <Description>An api library for Impostor, an Among Us private server. You need this package to write plugins for Impostor.</Description>
     <PackageId>Impostor.Api</PackageId>
     <PackageTags>Among Us;Impostor;Impostor Plugin</PackageTags>
-    <PackageIconUrl>https://raw.githubusercontent.com/Impostor/Impostor/dev/docs/images/logo_64.png</PackageIconUrl>
     <PackageIcon>logo_64.png</PackageIcon>
     <PackageProjectUrl>https://github.com/Impostor/Impostor</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
