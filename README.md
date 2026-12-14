@@ -42,3 +42,7 @@ Set `PublicIp` in `config.json` to the address players connect to, then run:
 ## Licence
 
 GPL-3.0, the upstream Impostor licence, kept for this fork. See [LICENSE](LICENSE).
+
+## Container user
+
+The server image uses the unprivileged .NET application UID. Check the ownership of mounted plugin and data directories before upgrading.
