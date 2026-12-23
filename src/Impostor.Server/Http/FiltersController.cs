@@ -53,4 +53,15 @@ public sealed class FiltersController : ControllerBase
             filters = Value,
         });
     }
+
+    /// <summary>
+    /// Get additional permitted lobby filter tags for a language.
+    /// </summary>
+    /// <param name="lang">Optional game language filter keyword.</param>
+    /// <returns>An array of additional filter tag strings.</returns>
+    [HttpGet("/api/filtertags")]
+    public IActionResult GetFilterTags([FromQuery] string? lang = null)
+    {
+        return Ok(Array.Empty<string>());
+    }
 }

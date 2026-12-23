@@ -1,7 +1,7 @@
 # Impostor for OpenPak
 
-Fork of upstream Impostor (the Among Us private server, C#, GPL-3.0) with one OpenPak change: the
-rewards session reporter (`src/Impostor.Server/Rewards/`, below).
+Fork of upstream Impostor (the Among Us private server, C#, GPL-3.0) with OpenPak additions
+(the rewards session reporter, account erasure endpoint, and HTTP matchmaker compatibility fixes below).
 It exists so OpenPak builds from a tag it controls: the `among-us` server image clones this
 repository at the `IMPOSTOR_REF` build argument (default `openpak-v1.10.10`, currently
 upstream v1.10.8) and builds Impostor at image-build time. The fork publishes no image of its
@@ -49,3 +49,14 @@ PUID map, the undelivered counted-session outbox and the saved session clock. Th
 links from the core (`ACCOUNT_GRPC_ADDR`, default `openpak-account:20001`, with `ACCOUNT_INTERNAL_KEY`), removes
 those rows in one transaction and tells the running reporter to forget them. Nicknames, rooms and game data are
 never stored. Re-running returns `rows` 0.
+
+## HTTP matchmaker fixes
+
+Two upstream Impostor HTTP matchmaker gaps verified against Switch Among Us 2026.18.0 are fixed
+directly in this fork:
+
+- **`POST /api/user` (`TokenController`):** mints `TokenPayload.ExpiresAt` as `DateTime.UtcNow.AddHours(24)`
+  instead of upstream's hardcoded `2012-12-21`, so clients checking `ExpiresAt >= DateTime.UtcNow` cache the
+  matchmaker token across calls.
+- **`GET /api/filtertags` (`FiltersController`):** accepts an optional `lang` query parameter and returns
+  `200 OK` `[]`, preventing `404` responses during client filter tag refreshes.

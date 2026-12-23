@@ -13,6 +13,8 @@ namespace Impostor.Server.Http;
 [ApiController]
 public sealed class TokenController : ControllerBase
 {
+    private static readonly TimeSpan DefaultTokenLifetime = TimeSpan.FromHours(24);
+
     /// <summary>
     /// Get an authentication token.
     /// </summary>
@@ -27,6 +29,7 @@ public sealed class TokenController : ControllerBase
             {
                 ProductUserId = request.ProductUserId,
                 ClientVersion = request.ClientVersion,
+                ExpiresAt = DateTime.UtcNow.Add(DefaultTokenLifetime),
             },
             Hash = "impostor_was_here",
         };
@@ -71,8 +74,6 @@ public sealed class TokenController : ControllerBase
     /// </summary>
     public sealed class TokenPayload
     {
-        private static readonly DateTime DefaultExpiryDate = new(2012, 12, 21);
-
         [JsonPropertyName("Puid")]
         public required string ProductUserId { get; init; }
 
@@ -80,6 +81,6 @@ public sealed class TokenController : ControllerBase
         public required int ClientVersion { get; init; }
 
         [JsonPropertyName("ExpiresAt")]
-        public DateTime ExpiresAt { get; init; } = DefaultExpiryDate;
+        public DateTime ExpiresAt { get; init; } = DateTime.UtcNow.Add(DefaultTokenLifetime);
     }
 }
